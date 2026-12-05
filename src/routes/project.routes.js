@@ -13,4 +13,4 @@ router.get('/project', get_projects);
 router.put('/project/:id', authenticate, update_project);
 router.delete('/project/:id', authenticate, delete_project);
 
-export default router
+export default router;
