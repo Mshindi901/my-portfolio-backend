@@ -3,14 +3,14 @@ import Project from "../models/projects.js";
 export const add_project = async(req, res) => {
     try {
         const {name, project_url, description, collaboration, is_public} = req.body;
-        if(!name || !project_url || !description || !is_public){
+        if(!name || !project_url || !description || typeof is_public !== 'boolean'){
             return res.status(400).json({success: false, message: 'Missing Info'});
         };
         const new_project = await Project.create({
             name,
             project_url,
             description,
-            collaboration: collaboration || null,
+            collaborators: collaboration || null,
             is_public
         });
         if(!new_project){
@@ -47,7 +47,13 @@ export const update_project = async(req, res) => {
         if(!project){
             return res.status(404).json({success: false, message: 'Invalid ID'});
         };
-        const updated_project = await project.update({name, project_url, description, collaboration, is_public});
+        const updated_project = await project.update({
+            name,
+            project_url,
+            description,
+            collaborators: collaboration,
+            is_public
+        });
         if(!updated_project){
             return res.status(500).json({success: false, message: 'Failed to update project'});
         };

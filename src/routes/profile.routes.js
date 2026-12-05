@@ -14,6 +14,6 @@ router.post('/profile', authenticate, add_profile);
 router.get('/profile', authenticate, get_profile);
 router.put('/profile/status/:id', authenticate, toggle_profile_status);
 router.put('/profile/:id', authenticate, update_profile);
-router.delete('/profile/:id', delete_profile);
+router.delete('/profile/:id', authenticate, delete_profile);
 
 export default router;
