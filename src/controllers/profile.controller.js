@@ -1,5 +1,23 @@
 import Profile from "../models/profile.js";
 
+function getAge(dateOfBirth) {
+    const dateString = dateOfBirth instanceof Date
+        ? dateOfBirth.toISOString().slice(0, 10)
+        : String(dateOfBirth).slice(0, 10);
+    const [year, month, day] = dateString.split("-").map(Number);
+    if (!year || !month || !day) return null;
+
+    const today = new Date();
+    let age = today.getUTCFullYear() - year;
+    if (
+        today.getUTCMonth() + 1 < month ||
+        (today.getUTCMonth() + 1 === month && today.getUTCDate() < day)
+    ) {
+        age -= 1;
+    }
+    return age >= 0 ? age : null;
+}
+
 export const add_profile = async(req, res) => {
     try {
         const {date_of_birth, github_profile, languages, skills} = req.body;
@@ -40,6 +58,24 @@ export const get_profile = async(req, res) => {
         return res.status(200).json({success: true, message: 'Profile Fetched', data: profile});
     } catch (error) {
         console.error(`Error with getting profile ${error}`);
+        return res.status(500).json({success: false, message: 'Internal Server Error'});
+    }
+};
+
+export const get_public_profile = async(req, res) => {
+    try {
+        const profile = await Profile.findOne({
+            where: {status: 'active'},
+            attributes: ['date_of_birth', 'languages', 'skills']
+        });
+        const data = profile ? {
+            age: getAge(profile.date_of_birth),
+            languages: profile.languages,
+            skills: profile.skills
+        } : null;
+        return res.status(200).json({success: true, message: 'Public profile fetched', data});
+    } catch (error) {
+        console.error(`Error with getting public profile ${error}`);
         return res.status(500).json({success: false, message: 'Internal Server Error'});
     }
 };
